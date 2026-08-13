@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>설문 개인정보 비식별 도우미 (보건교사용)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{--ink:#1F3A5F;--gold:#B08D57;--paper:#fff;--cream:#F5F0E8;--rule:#E3E3E3;--muted:#7a7a7a;--ok:#2E7D64;--danger:#b23b3b;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif;background:var(--cream);color:#1a1a1a;line-height:1.5;}
+  header{background:var(--ink);color:#fff;padding:20px 24px;}
+  header h1{font-size:21px;font-weight:800;}
+  header p{font-size:13px;color:#cfd8e3;margin-top:4px;}
+  .wrap{max-width:960px;margin:0 auto;padding:18px 16px 60px;}
+  .safe{background:#EAF5EF;border:1px solid var(--ok);color:#1f5c48;border-radius:10px;padding:11px 14px;font-size:13px;margin:14px 0;}
+  .safe b{color:#134034;}
+  .card{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;margin:14px 0;}
+  .card h2{font-size:16px;color:var(--ink);margin-bottom:10px;}
+  .step{display:inline-block;background:var(--ink);color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;font-size:13px;line-height:22px;margin-right:7px;}
+  .btn{background:var(--ink);color:#fff;border:none;border-radius:8px;padding:11px 18px;font-size:14px;font-weight:700;cursor:pointer;}
+  .btn:disabled{background:#b7b7b7;cursor:not-allowed;}
+  .btn.gold{background:var(--gold);}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--ink);}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  input[type=file]{font-size:13px;}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:8px;}
+  th,td{border:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top;}
+  th{background:var(--ink);color:#fff;font-weight:700;}
+  tr:nth-child(even) td{background:#faf7f1;}
+  select{font-size:12.5px;padding:4px 6px;border:1px solid var(--rule);border-radius:6px;}
+  .tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:10px;margin-left:4px;}
+  .tag.s{background:#fdecec;color:var(--danger);}
+  .tag.k{background:#eef3fa;color:var(--ink);}
+  .muted{color:var(--muted);font-size:12px;}
+  .scroll{overflow-x:auto;}
+  h3{font-size:13px;margin:12px 0 4px;color:var(--ink);}
+  footer{color:var(--muted);font-size:11px;text-align:center;padding:10px;}
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔒 설문 개인정보 비식별 도우미</h1>
+  <p>보건교사용 · 학년·이름이 든 설문을 안전한 ‘비식별 사본’으로 변환</p>
+</header>
+<div class="wrap">
+  <div class="safe">
+    ✅ <b>이 도구는 파일을 인터넷으로 전송하지 않습니다.</b> 모든 처리는 지금 이 브라우저(내 컴퓨터) 안에서만 이루어집니다. 안심하고 원본을 올려도 됩니다.
+  </div>
+  <div class="card">
+    <h2><span class="step">1</span>설문 파일 올리기 (엑셀 .xlsx / .csv)</h2>
+    <div class="row">
+      <input type="file" id="file" accept=".xlsx,.xls,.csv">
+      <button class="btn ghost" id="sampleBtn" type="button">샘플 데이터로 체험</button>
+    </div>
+    <p class="muted" id="fileInfo" style="margin-top:8px;">파일을 올리면 열(항목)을 자동으로 분석합니다.</p>
+  </div>
+  <div class="card hidden" id="colCard">
+    <h2><span class="step">2</span>열별 처리 방법 확인</h2>
+    <p class="muted">개인정보로 보이는 열은 자동으로 표시했습니다. 필요하면 처리 방법을 바꾸세요.</p>
+    <div class="scroll"><table id="colTable"></table></div>
+    <div class="row" style="margin-top:12px;">
+      <button class="btn" id="runBtn" type="button">비식별 실행 ▶</button>
+    </div>
+  </div>
+  <div class="card hidden" id="resultCard">
+    <h2><span class="step">3</span>결과 미리보기 &amp; 내려받기</h2>
+    <h3>원본 (앞 5행)</h3>
+    <div class="scroll"><table id="beforeTable"></table></div>
+    <h3>비식별 결과 (앞 5행)</h3>
+    <div class="scroll"><table id="afterTable"></table></div>
+    <div class="row" style="margin-top:14px;">
+      <button class="btn gold" id="dlXlsx" type="button">⬇ 엑셀(.xlsx)로 저장</button>
+      <button class="btn gold" id="dlCsv" type="button">⬇ CSV로 저장</button>
+    </div>
+    <p class="muted" style="margin-top:10px;">이제 이 <b>비식별 사본</b>만 ChatGPT·Claude에 올려 집계·분석하세요. 원본은 올리지 않습니다.</p>
+  </div>
+  <div class="card">
+    <h2>ℹ️ 처리 규칙 (기본값)</h2>
+    <p class="muted">이름 → 일련번호(A001…) 치환 · 주민등록번호·연락처·주소·학번 → 삭제 · 학년/반 → 유지(선택 시 범주화·삭제) · 그 외 응답 → 유지. 근거: 개인정보 보호법 제23조(민감정보). “AI는 초안, 책임은 사람.”</p>
+  </div>
+</div>
+<footer>AICLab 김진수 · 보건교사 실전 AI 클래스 실습용 · 데이터는 브라우저에서만 처리됩니다</footer>
+<script>
+let RAW=[], HEADERS=[], COLDEF={};
+const SENS=[
+  {re:/(이름|성명|핉생명|성함)/,type:'name',label:'이름',def:'serial'},
+  {re:/(주민|주민등록)/,type:'rrn',label:'주민번호',def:'drop'},
+  {re:/(연락처|전화|휴대폰|핸드폰|휴대전화|폰번호)/,type:'phone',label:'연락처',def:'drop'},
+  {re:/(주소)/,type:'addr',label:'주소',def:'drop'},
+  {re:/(학번)/,type:'sid',label:'학번',def:'drop'},
+  {re:/(학년)/,type:'grade',label:'학년',def:'keep'},
+  {re:/(반|학급)/,type:'class',label:'반',def:'drop'},
+];
+function detect(h){for(const s of SENS){if(s.re.test(h))return s;}return null;}
+function csvParse(text){
+  const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c=='"'){if(text[i+1]=='"'){cur+='"';i++;}else q=false;}else cur+=c;}
+    else{if(c=='"')q=true;else if(c==','){row.push(cur);cur='';}
+      else if(c=='\n'){row.push(cur);rows.push(row);row=[];cur='';}
+      else if(c=='\r'){}else cur+=c;}}
+  if(cur!==''||row.length){row.push(cur);rows.push(row);}
+  return rows;
+}
+function readFileObj(f){
+  const isCsv=/\.csv$/i.test(f.name);
+  const r=new FileReader();
+  r.onload=e=>{
+    if(isCsv){loadRows(csvParse(e.target.result));return;}
+    if(!window.XLSX){alert('엑셀(.xlsx) 파일을 읽으려면 인터넷 연결이 필요합니다. 인터넷이 안 되면 파일을 CSV로 저장해 올려주세요.');return;}
+    const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+    const ws=wb.Sheets[wb.SheetNames[0]];
+    loadRows(XLSX.utils.sheet_to_json(ws,{header:1,defval:''}));
+  };
+  if(isCsv)r.readAsText(f,'utf-8');else r.readAsArrayBuffer(f);
+}
+function loadRows(rows){
+  if(!rows.length){alert('빈 파일입니다');return;}
+  HEADERS=rows[0].map(x=>String(x).trim());
+  RAW=rows.slice(1).filter(r=>r.some(c=>String(c).trim()!==''));
+  COLDEF={};
+  HEADERS.forEach((h,i)=>{const s=detect(h);COLDEF[i]=s?{type:s.type,label:s.label,action:s.def}:{type:'none',label:'',action:'keep'};});
+  renderCols();
+  document.getElementById('colCard').classList.remove('hidden');
+  document.getElementById('resultCard').classList.add('hidden');
+  document.getElementById('fileInfo').textContent=`열 ${HEADERS.length}개 · 응답 ${RAW.length}행 분석 완료.`;
+}
+function opts(type){
+  const base={keep:'유지',drop:'삭제(열 제거)'};
+  if(type==='name')return {...base,serial:'일련번호로 치환(A001…)'};
+  if(type==='grade'||type==='class')return {...base,cat:'범주화(저/고학년)'};
+  return base;
+}
+function renderCols(){
+  const t=document.getElementById('colTable');
+  let html='<tr><th>열 이름</th><th>감지</th><th>처리됩법</th></tr>';
+  HEADERS.forEach((h,i)=>{
+    const d=COLDEF[i];
+    const tag=d.type!=='none'?`<span class="tag s">${d.label}</span>`:`<span class="tag k">응답</span>`;
+    const o=opts(d.type);
+    let sel=`<select data-i="${i}">`;
+    for(const k in o){sel+=`<option value="${k}" ${d.action===k?'selected':''}>${o[k]}</option>`;}
+    sel+='</select>';
+    html+=`<tr><td>${h||'(빈 제목)'}</td><td>${tag}</td><td>${sel}</td></tr>`;
+  });
+  t.innerHTML=html;
+  t.querySelectorAll('select').forEach(s=>s.onchange=e=>{COLDEF[e.target.dataset.i].action=e.target.value;});
+}
+function gradeCat(v){
+  const s=String(v); const m=s.match(/(\d+)/);
+  if(!m)return s; const n=parseInt(m[1],10);
+  return n<=3?'저학년':'고학년';
+}
+function deidentify(){
+  const keepIdx=[]; HEADERS.forEach((h,i)=>{if(COLDEF[i].action!=='drop')keepIdx.push(i);});
+  // 이름 매핑
+  const nameMaps={};
+  HEADERS.forEach((h,i)=>{if(COLDEF[i].action==='serial'){nameMaps[i]={};let c=0;RAW.forEach(r=>{const v=String(r[i]).trim();if(v&&!(v in nameMaps[i])){c++;nameMaps[i][v]='A'+String(c).padStart(3,'0');}});}});
+  const outH=keepIdx.map(i=>HEADERS[i]);
+  const outR=RAW.map(r=>keepIdx.map(i=>{
+    const a=COLDEF[i].action, v=r[i];
+    if(a==='serial')return nameMaps[i][String(v).trim()]||'';
+    if(a==='cat')return gradeCat(v);
+    return v;
+  }));
+  return {outH,outR};
+}
+function tableHTML(head,rows,n){
+  let h='<tr>'+head.map(x=>`<th>${x||''}</th>`).join('')+'</tr>';
+  rows.slice(0,n).forEach(r=>{h+='<tr>'+r.map(c=>`<td>${c===undefined?'':c}</td>`).join('')+'</tr>';});
+  return h;
+}
+let OUT=null;
+function run(){
+  OUT=deidentify();
+  document.getElementById('beforeTable').innerHTML=tableHTML(HEADERS,RAW,5);
+  document.getElementById('afterTable').innerHTML=tableHTML(OUT.outH,OUT.outR,5);
+  document.getElementById('resultCard').classList.remove('hidden');
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth'});
+}
+function csvCell(v){v=v===undefined||v===null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function download(kind){
+  if(!OUT)return;
+  const aoa=[OUT.outH,...OUT.outR];
+  if(kind==='csv'){
+    const csv=aoa.map(r=>r.map(csvCell).join(',')).join('\r\n');
+    const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8;'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='비식별_설문.csv';a.click();return;
+  }
+  if(!window.XLSX){alert('엑셀 저장은 인터넷 연결이 필요합니다. 대신 [CSV로 저장]을 눌러주세요(엑셀에서 그대로 열리니다).');return;}
+  const ws=XLSX.utils.aoa_to_sheet(aoa);
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'비식별');
+  XLSX.writeFile(wb,'비식별_설문.xlsx');
+}
+const SAMPLE=[
+  ['학년','반','번호','이름','연락처','만족도(1-5)','건의사항'],
+  ['1','2','5','김민준','010-1234-5678','5','손��기 교육 ℝ았어요'],
+  ['3','1','12','이서연','010-2222-3333','4','보건실 자주 열어주세요'],
+  ['5','4','3','박도윤','010-9876-5432','5','응급처치 배우고 싶어요'],
+  ['2','3','9','최지우','010-5555-6666','3','줄이 길어요'],
+  ['6','1','21','정하윴','010-7777-8888','4','영얕 교육도 해주세요'],
+];
+document.getElementById('file').onchange=e=>{if(e.target.files[0])readFileObj(e.target.files[0]);};
+document.getElementById('sampleBtn').onclick=()=>{loadRows(SAMPLE.map(r=>r.slice()));document.getElementById('fileInfo').textContent='샘플 데이터를 불러와습니다.';};
+document.getElementById('runBtn').onclick=run;
+document.getElementById('dlXlsx').onclick=()=>download('xlsx');
+document.getElementById('dlCsv').onclick=()=>download('csv');
+</script>
+</body>
+</html>
