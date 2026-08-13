@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>개인정보 비식별 앱 만들기</title>
+<style>
+  :root{--ink:#1F3A5F;--gold:#C9A961;--paper:#fff;--cream:#FBF7F0;--rule:#E7E3DA;--ok:#2E7D64;--warn:#B23B3B;--muted:#6b6b6b;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif;background:var(--cream);color:#1a1a1a;line-height:1.6;}
+  .page{max-width:960px;margin:0 auto;padding:24px 20px 44px;}
+  .head{text-align:center;margin-bottom:8px;}
+  .head .k{color:var(--gold);font-weight:800;letter-spacing:1px;font-size:14px;}
+  .head h1{font-size:28px;color:var(--ink);font-weight:800;margin-top:3px;}
+  .head p{color:var(--muted);font-size:14px;margin-top:6px;}
+  .rule{background:#FDECEC;border:2px solid var(--warn);border-radius:12px;padding:11px 16px;margin:16px 0;text-align:center;font-size:15.5px;font-weight:700;color:#8a2b2b;}
+  .rule b{color:var(--warn);}
+  .cards{display:flex;gap:14px;flex-wrap:wrap;}
+  .card{flex:1;min-width:280px;background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:16px 16px 18px;}
+  .card .h{display:flex;align-items:center;gap:9px;margin-bottom:8px;}
+  .card .b{color:#fff;font-weight:800;border-radius:10px;padding:5px 12px;font-size:15px;}
+  .b1{background:var(--ink);} .b2{background:var(--gold);color:#3a2c10;} .b3{background:var(--ok);}
+  .card h2{font-size:17px;color:#111;}
+  .step{display:flex;gap:10px;margin:9px 0;}
+  .n{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;}
+  .card.g2 .n{background:var(--gold);color:#3a2c10;} .card.g3 .n{background:var(--ok);}
+  .step .t{font-size:14px;}
+  .step .t b{color:var(--ink);}
+  .box{background:var(--ink);color:#fff;border-radius:10px;padding:11px 13px;font-size:12.5px;line-height:1.55;margin-top:8px;white-space:pre-wrap;}
+  .box .lab{color:var(--gold);font-weight:800;font-size:11.5px;margin-bottom:5px;}
+  .cmds{margin-top:8px;}
+  .cmds li{font-size:13px;margin:4px 0 4px 4px;list-style:none;}
+  .cmds li:before{content:"“";color:var(--gold);} .cmds li:after{content:"”";color:var(--gold);}
+  .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:20px;}
+  h3{font-size:13px;color:var(--ink);margin:10px 0 2px;}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <div class="k">보건교사 실전 AI 클래스 · 심화 실습</div>
+    <h1>🔒 개인정보 비식별 앱 만들기</h1>
+    <p>단일 HTML 파일이라, 그대로 나눠주고 · 말로 고치고 · 직접 만들 수 있어요</p>
+  </div>
+
+  <div class="rule">❗ 딱 하나 — <b>원본(이름 포함)은 내 컴퓨터에서만, AI에는 ‘비식별 사본’만.</b></div>
+
+  <div class="cards">
+    <!-- A 나눠주기 -->
+    <div class="card">
+      <div class="h"><span class="b b1">A</span><h2>나눠주기 (공유)</h2></div>
+      <div class="step"><div class="n">1</div><div class="t"><b>파일 그대로 전달</b> — 카톡·메일·USB로 HTML 1개 파일 보내기 (제일 간단)</div></div>
+      <div class="step"><div class="n">2</div><div class="t"><b>링크로 공유</b> — <b>netlify.com/drop</b> 에 파일을 끌어다 놓으면 주소·QR 생성</div></div>
+      <div class="step"><div class="n">3</div><div class="t"><b>아티팩트 링크</b> — (Claude 유료) 아티팩트 오른쪽 위 <b>공유</b>로 링크 전달</div></div>
+      <h3>받은 사람은?</h3>
+      <div class="step"><div class="n">✓</div><div class="t">파일을 <b>더블클릭 → 실행</b>. 설치 필요 없음</div></div>
+    </div>
+
+    <!-- B 고치기 -->
+    <div class="card g2">
+      <div class="h"><span class="b b2">B</span><h2>고치기 (수정)</h2></div>
+      <div class="step"><div class="n">1</div><div class="t">Claude(또는 ChatGPT)에 <b>이 HTML을 붙여넣기</b></div></div>
+      <div class="step"><div class="n">2</div><div class="t">바꾸고 싶은 걸 <b>말로 요청</b> → 새 파일 받기</div></div>
+      <h3>이렇게 말하면 됩니다</h3>
+      <ul class="cmds">
+        <li>글씨랑 버튼을 더 크게 해줘</li>
+        <li>학년도 삭제하는 옵션 추가해줘</li>
+        <li>맨 위에 우리 학교 이름을 넣어줘</li>
+        <li>색을 초록색 계열로 바꿔줘</li>
+        <li>결과 표를 더 크게 보여줘</li>
+      </ul>
+      <div class="step" style="margin-top:8px"><div class="n">✓</div><div class="t">마음에 들 때까지 <b>이어서 말하면</b> 계속 고쳐줍니다</div></div>
+    </div>
+
+    <!-- C 만들기 -->
+    <div class="card g3">
+      <div class="h"><span class="b b3">C</span><h2>직접 만들기</h2></div>
+      <div class="step"><div class="n">1</div><div class="t">Claude 새 대화에 <b>아래 프롬프트 붙여넣기</b></div></div>
+      <div class="step"><div class="n">2</div><div class="t">앱이 생기면 <b>다운로드 → 내 PC에서 실행</b></div></div>
+      <div class="box"><div class="lab">📋 복붙 프롬프트</div>학교 설문 파일(엑셀·CSV)의 개인정보를 '내 컴퓨터 안에서만' 지우는 HTML 웹앱을 한 개 파일로 만들어줘.
+조건: ①인터넷으로 안 보내고 브라우저에서만 처리 ②이름은 A001처럼 번호로, 주민번호·연락처·주소·학번은 삭제 ③학년·반은 유지하되 선택 시 삭제 ④엑셀·CSV 저장 ⑤'샘플 데이터로 체험' 버튼 ⑥40~60대도 쉽게 큰 글씨·한국어로. 완성하면 다운로드하게.</div>
+    </div>
+  </div>
+
+  <div class="foot">AICLab 김진수 · 메이랜드AI비즈랩 · “AI는 초안, 책임은 사람” · 개인정보 보호법 제23조</div>
+</div>
+</body>
+</html>
